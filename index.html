@@ -68,6 +68,24 @@
     .extra{grid-template-columns:1fr}
   }
   @media (max-width:520px){.grid{grid-template-columns:1fr}}
+  /* 분야별 메뉴 */
+  .areas{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 30px}
+  .areas a{text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px}
+  .areas a:hover{border-color:var(--brand-2);background:var(--brand-soft)}
+  .area{margin-bottom:40px;scroll-margin-top:80px}
+  .area-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--brand)}
+  .area-head h3{margin:0;font-size:22px;color:var(--brand)}
+  .area-head p{margin:0;color:var(--muted);font-size:15px}
+  .area .grid{grid-template-columns:repeat(3,1fr)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .tags span{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--brand-soft);color:var(--brand)}
+  .tags .lv{background:var(--accent-soft);color:#7a4a00}
+  .tags .dev{background:#eef1f5;color:#44505e}
+  .tags .ext{background:#fff;border:1px solid var(--line);color:var(--muted)}
+  .card.off .tags span{background:#f1f3f2;color:var(--muted)}
+  .tag-note{font-size:13px;color:var(--muted);margin:-18px 0 26px}
+  @media (max-width:900px){.area .grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:520px){.area .grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -75,10 +93,10 @@
   <div class="top-in">
     <a class="logo" href="./"><span class="logo-mark">H+</span>HTHT에듀랩 <small>학습 포털</small></a>
     <nav class="nav" aria-label="포털 메뉴">
-      <a href="typing/">타자연습</a>
-      <a href="#menu" class="soon">코딩·AI 놀이터</a>
-      <a href="#menu" class="soon">로봇·VR 체험</a>
-      <a href="#menu" class="soon">복습 퀴즈</a>
+      <a href="#basic">디지털 기초</a>
+      <a href="#ai">AI·데이터</a>
+      <a href="#coding">코딩·로봇</a>
+      <a href="#citizen">디지털 시민</a>
     </nav>
   </div>
 </header>
@@ -91,7 +109,7 @@
       <p>키보드 한 글자부터 코딩·AI까지, 교실에서 바로 쓰는 디지털 학습 공간이에요.</p>
       <div class="cta">
         <a class="btn primary" href="typing/">⌨️ 타자연습 시작하기</a>
-        <a class="btn ghost" href="#menu">메뉴 둘러보기</a>
+        <a class="btn ghost" href="#menu">분야별 메뉴 보기</a>
       </div>
     </div>
     <div class="hero-art" aria-hidden="true">
@@ -104,46 +122,105 @@
 
 <main>
   <h2 id="menu">학습 메뉴</h2>
-  <p class="lead">하나씩 차근차근 열어 갈 예정이에요. 첫 번째 메뉴는 타자연습입니다.</p>
-  <div class="grid">
-    <a class="card main" href="typing/">
-      <span class="no">01</span><span class="ic">⌨️</span>
-      <h3>타자연습</h3>
-      <p>자리 연습 → 낱말 → 짧은 글 → 긴 글까지. 한글·영어 모두 연습해요.</p>
-      <span class="go">시작하기 →</span>
-    </a>
-    <a class="card off" href="#menu" aria-disabled="true">
-      <span class="no">02</span><span class="ic">🧩</span>
-      <h3>코딩·AI 놀이터</h3>
-      <p>블록 코딩과 AI 체험 활동을 모아 둘 공간이에요.</p>
-      <span class="go">준비 중</span>
-    </a>
-    <a class="card off" href="#menu" aria-disabled="true">
-      <span class="no">03</span><span class="ic">🤖</span>
-      <h3>로봇·VR 체험</h3>
-      <p>로봇과 가상현실을 활용한 융합 수업 자료를 담을 예정이에요.</p>
-      <span class="go">준비 중</span>
-    </a>
-    <a class="card off" href="#menu" aria-disabled="true">
-      <span class="no">04</span><span class="ic">✅</span>
-      <h3>복습 퀴즈</h3>
-      <p>배운 내용을 퀴즈로 가볍게 확인하는 공간이에요.</p>
-      <span class="go">준비 중</span>
-    </a>
-  </div>
+  <p class="lead">4개 분야로 나누어 하나씩 열어 갈 예정이에요. 첫 번째 메뉴는 타자연습입니다.</p>
+  <nav class="areas" aria-label="분야 바로가기">
+    <a href="#basic">⌨️ 디지털 기초</a><a href="#ai">🤖 AI·데이터</a><a href="#coding">🚁 코딩·로봇</a><a href="#citizen">🤝 디지털 시민</a>
+  </nav>
+  <p class="tag-note">카드 아래 태그: 대상 · 걸리는 시간 · 난이도 · 필요한 기기</p>
+
+  <section class="area" id="basic">
+    <div class="area-head"><h3>⌨️ 디지털 기초</h3><p>컴퓨터를 손에 익히는 첫걸음</p></div>
+    <div class="grid">
+      <a class="card main" href="typing/">
+        <span class="no">01</span><span class="ic">⌨️</span>
+        <h3>타자연습</h3>
+        <p>자리 연습 → 낱말 → 짧은 글 → 긴 글까지 한글·영어 모두 연습해요.</p>
+        <div class="tags"><span class="">전 학년</span><span class="">10~15분</span><span class="lv">[하]~[상] 단계별</span><span class="dev">키보드</span></div>
+        <span class="go">시작하기 →</span>
+      </a>
+      <a class="card off" href="#basic" aria-disabled="true">
+        <span class="no">02</span><span class="ic">🗂️</span>
+        <h3>디지털 도구 첫걸음</h3>
+        <p>파일 정리, 단축키처럼 수업에 꼭 필요한 컴퓨터 기본기를 익혀요.</p>
+        <div class="tags"><span class="">디지털 기초</span></div>
+        <span class="go">준비 중</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="area" id="ai">
+    <div class="area-head"><h3>🤖 AI·데이터</h3><p>데이터를 모으고, AI가 배우는 방법을 체험해요</p></div>
+    <div class="grid">
+      <a class="card off" href="#ai" aria-disabled="true">
+        <span class="no">03</span><span class="ic">🏘️</span>
+        <h3>우리 동네 데이터 랩</h3>
+        <p>동네 장소를 고르고 이용 데이터를 모아 그래프로 분석한 뒤 개선안을 내요.</p>
+        <div class="tags"><span class="">사회 연계</span><span class="">데이터</span></div>
+        <span class="go">준비 중</span>
+      </a>
+      <a class="card off" href="#ai" aria-disabled="true">
+        <span class="no">04</span><span class="ic">🧠</span>
+        <h3>AI 분류 체험실</h3>
+        <p>직접 만든 데이터로 AI를 가르치고, 틀린 답을 보며 데이터를 고쳐요.</p>
+        <div class="tags"><span class="">AI 기초</span></div>
+        <span class="go">준비 중</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="area" id="coding">
+    <div class="area-head"><h3>🚁 코딩·로봇</h3><p>명령을 만들고 로봇과 드론을 움직여요</p></div>
+    <div class="grid">
+      <a class="card" href="https://o0rose0o.github.io/drone-sim/" target="_blank" rel="noopener">
+        <span class="no">05</span><span class="ic">🚁</span>
+        <h3>드론 시뮬레이션</h3>
+        <p>키보드나 터치 조이스틱으로 드론을 조종해 링 코스를 통과해요.</p>
+        <div class="tags"><span class="lv">난이도 3단계</span><span class="dev">키보드·터치</span><span class="ext">새 창</span></div>
+        <span class="go">시작하기 →</span>
+      </a>
+      <a class="card off" href="#coding" aria-disabled="true">
+        <span class="no">06</span><span class="ic">🚗</span>
+        <h3>알티노 가상 배달 로봇</h3>
+        <p>배달 경로를 설계하고 순서대로 코딩해 가상 로봇을 움직여요.</p>
+        <div class="tags"><span class="">코딩 기초</span><span class="dev">로봇 없어도 가능</span></div>
+        <span class="go">준비 중</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="area" id="citizen">
+    <div class="area-head"><h3>🤝 디지털 시민</h3><p>온라인 세상에서 함께 지킬 약속을 생각해요</p></div>
+    <div class="grid">
+      <a class="card off" href="#citizen" aria-disabled="true">
+        <span class="no">07</span><span class="ic">💬</span>
+        <h3>디지털 시민 선택 실험실</h3>
+        <p>댓글, 사진 공유, 개인정보 상황에서 선택하고 반 전체 결과로 토론해요.</p>
+        <div class="tags"><span class="">사회 연계</span><span class="">토론</span></div>
+        <span class="go">준비 중</span>
+      </a>
+      <a class="card off" href="#citizen" aria-disabled="true">
+        <span class="no">08</span><span class="ic">✅</span>
+        <h3>복습 퀴즈</h3>
+        <p>배운 내용을 퀴즈로 가볍게 확인해요.</p>
+        <div class="tags"><span class="">복습</span></div>
+        <span class="go">준비 중</span>
+      </a>
+    </div>
+  </section>
 
   <div class="extra">
-    <div class="box">
-      <h3>🚁 함께 즐기는 체험 콘텐츠</h3>
-      <ul>
-        <li><a href="https://o0rose0o.github.io/drone-sim/">드론 시뮬레이션</a> — 키보드로 드론을 조종해 링을 통과해요.</li>
-      </ul>
-    </div>
     <div class="box">
       <h3>🏫 HTHT에듀랩 소개</h3>
       <ul>
         <li>기관·기업·학교 맞춤형 AI·디지털 교육</li>
         <li><a href="https://htht-edulab.com/" target="_blank" rel="noopener">홈페이지</a> · <a href="https://blog.naver.com/nadia721" target="_blank" rel="noopener">블로그</a></li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>🔒 개인정보 안내</h3>
+      <ul>
+        <li>이름이나 연락처 같은 학생 개인정보는 모으지 않아요.</li>
+        <li>연습 기록은 사용하는 컴퓨터의 브라우저에만 저장돼요.</li>
       </ul>
     </div>
   </div>

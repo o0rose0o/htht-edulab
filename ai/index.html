@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 놀이터 | HTHT에듀랩 학습 포털</title>
+<meta name="claude:search" content="게임으로 인공지능 원리를 체험하는 AI 놀이터입니다. 가위바위보 패턴 예측, 틱택토 앞수 읽기, 보물 찾는 로봇 강화학습, 과일 분류 지도학습 네 가지 게임이 있습니다. 학생용 AI 교육 게임 모음.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--brand:#173e3c;--brand-2:#24605c;--brand-soft:#e7f0ef;--accent:#f2a541;--accent-soft:#fff3e0;
+    --ink:#1d2725;--muted:#5f6f6c;--line:#d9e3e1;--bg:#f6f8f7;--ok:#1f8a5b;--ok-soft:#e5f5ec;--bad:#d64545;--bad-soft:#fde8e8}
+  *{box-sizing:border-box}html,body{margin:0}
+  body{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  a{color:inherit}
+  button{font:inherit;cursor:pointer}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  .top{background:var(--brand);color:#fff;position:sticky;top:0;z-index:10}
+  .top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:12px 20px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:18px}
+  .logo-mark{background:#fff;color:var(--brand);border-radius:8px;padding:3px 7px;font-size:14px;font-weight:900}
+  .logo small{font-weight:500;opacity:.8;font-size:13px}
+  .nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+  .nav a{text-decoration:none;padding:7px 12px;border-radius:999px;font-size:14px;opacity:.85}
+  .nav a:hover{background:rgba(255,255,255,.12);opacity:1}
+  .nav a.on{background:#fff;color:var(--brand);opacity:1;font-weight:700}
+
+  main{max-width:1180px;margin:0 auto;padding:22px 20px 40px}
+  h1{margin:0;font-size:26px}
+  .sub{margin:2px 0 16px;color:var(--muted);font-size:15px}
+
+  .games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+  .gtab{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;text-align:left;color:inherit}
+  .gtab:hover{border-color:var(--brand-2)}
+  .gtab.on{border-color:var(--brand);background:var(--brand-soft)}
+  .gtab b{display:block;font-size:16px}
+  .gtab small{display:block;color:var(--muted);font-size:13px}
+  .gtab .tag{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;background:var(--accent-soft);color:#7a4a00;border-radius:6px;padding:1px 8px}
+
+  .panel{display:none;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
+  .panel.on{display:grid}
+  .play,.side>div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+  .side{display:flex;flex-direction:column;gap:14px}
+  .play h2{margin:0 0 4px;font-size:21px}
+  .goal{margin:0 0 14px;color:var(--muted);font-size:15px}
+  .side h3{margin:0 0 8px;font-size:16px;color:var(--brand)}
+  .side p,.side li{font-size:15px;margin:0 0 6px}
+  .side ol{margin:0;padding-left:20px}
+  details{background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin-top:8px}
+  details summary{cursor:pointer;font-weight:700;color:#7a4a00}
+  details p{margin:6px 0 0}
+
+  .btn{border:0;border-radius:999px;padding:9px 18px;font-weight:700;background:var(--brand);color:#fff}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.sm{padding:6px 12px;font-size:14px}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn:focus-visible,.gtab:focus-visible,.cell:focus-visible,.hand:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+  .score div{background:var(--bg);border-radius:12px;padding:8px 12px;text-align:center}
+  .score small{display:block;color:var(--muted);font-size:12px}
+  .score strong{font-size:24px}
+  .msg{min-height:28px;font-weight:700;font-size:17px;margin:8px 0}
+  .msg.win{color:var(--ok)}.msg.lose{color:var(--bad)}
+
+  /* 가위바위보 */
+  .hands{display:flex;gap:12px;justify-content:center;margin:10px 0}
+  .hand{width:96px;height:96px;border-radius:20px;border:2px solid var(--line);background:#fff;font-size:44px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .hand small{font-size:12px;color:var(--muted)}
+  .hand:hover{border-color:var(--brand-2);transform:translateY(-2px)}
+  .vs{display:flex;align-items:center;justify-content:center;gap:24px;font-size:56px;min-height:80px}
+  .vs span{font-size:16px;color:var(--muted)}
+  .think{background:var(--brand-soft);border-radius:12px;padding:10px 14px;font-size:15px}
+  .hist{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px;font-size:20px}
+  .hist i{font-style:normal;border-radius:6px;padding:0 3px}
+  .hist .hit{background:var(--bad-soft)}
+
+  /* 틱택토 */
+  .ttt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,330px);margin:10px auto}
+  .cell{aspect-ratio:1;border-radius:14px;border:2px solid var(--line);background:#fafcfb;font-size:48px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .cell.x{color:var(--brand-2)}.cell.o{color:var(--accent)}
+  .cell.win{background:var(--ok-soft);border-color:var(--ok)}
+  .seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:3px}
+  .seg button{border:0;background:none;border-radius:999px;padding:6px 14px;font-weight:700;color:var(--muted)}
+  .seg button.on{background:var(--brand);color:#fff}
+
+  /* 보물 로봇 */
+  .grid6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;width:min(100%,400px);margin:10px auto}
+  .g{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative;background:#eef3f2}
+  .g .ar{position:absolute;font-size:16px;color:var(--brand);opacity:.75}
+  .g.wall{background:#5c6a68}
+  .g.trap{background:var(--bad-soft)}
+  .g.goal{background:var(--accent-soft)}
+  .g .bot{position:relative;z-index:2}
+  .bars{display:flex;align-items:flex-end;gap:2px;height:70px;border-bottom:1px solid var(--line);margin-top:6px}
+  .bars i{flex:1;background:var(--brand-2);border-radius:2px 2px 0 0;min-height:2px}
+  .bars i.fail{background:var(--bad)}
+  .legend{font-size:13px;color:var(--muted);margin-top:4px}
+
+  /* 과일 분류 */
+  .fruit-stage{display:flex;align-items:center;justify-content:center;gap:16px;min-height:130px;flex-wrap:wrap}
+  .fruit{border-radius:50%;box-shadow:inset -8px -8px 0 rgba(0,0,0,.08);position:relative}
+  .fruit::after{content:"";position:absolute;top:-10px;left:50%;width:6px;height:14px;background:#5b7a2e;border-radius:3px;transform:translateX(-50%) rotate(12deg)}
+  canvas{width:100%;max-width:440px;display:block;margin:10px auto;background:#fafcfb;border:1px solid var(--line);border-radius:12px}
+  .phase{display:inline-block;font-size:13px;font-weight:700;background:var(--brand);color:#fff;border-radius:999px;padding:2px 12px;margin-bottom:8px}
+
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 20px 30px}
+  footer a{color:var(--brand-2)}
+  @media (max-width:860px){
+    .games{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .panel.on{grid-template-columns:minmax(0,1fr)}
+    .hand{width:80px;height:80px;font-size:36px}
+    .g{font-size:16px}.g .ar{font-size:12px}.play{padding:14px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="../"><span class="logo-mark">H+</span>HTHT에듀랩 <small>학습 포털</small></a>
+    <nav class="nav" aria-label="포털 메뉴">
+      <a href="../#basic">디지털 기초</a>
+      <a href="../#ai" class="on">AI·데이터</a>
+      <a href="../#coding">코딩·로봇</a>
+      <a href="../#citizen">디지털 시민</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>🤖 AI 놀이터</h1>
+  <p class="sub">게임을 하면서 인공지능이 어떻게 배우고 생각하는지 알아봐요.</p>
+
+  <div class="games" role="tablist">
+    <button class="gtab on" data-g="rps" type="button"><b>✊ 가위바위보 독심술</b><small>내 습관을 읽는 AI 이기기</small><span class="tag">패턴 예측</span></button>
+    <button class="gtab" data-g="ttt" type="button"><b>⭕ 틱택토 대결</b><small>앞수를 내다보는 AI와 한 판</small><span class="tag">탐색</span></button>
+    <button class="gtab" data-g="robot" type="button"><b>💎 보물 찾는 로봇</b><small>상과 벌로 길을 배우는 로봇</small><span class="tag">강화학습</span></button>
+    <button class="gtab" data-g="fruit" type="button"><b>🍎 과일 분류 AI</b><small>내가 가르친 대로 배우는 AI</small><span class="tag">지도학습</span></button>
+  </div>
+
+  <!-- 1. 가위바위보 -->
+  <section class="panel on" id="p-rps">
+    <div class="play">
+      <h2>✊ 가위바위보 독심술</h2>
+      <p class="goal">AI는 내가 지금까지 낸 순서를 보고 다음 손을 예측해요. 20판 동안 AI를 이겨 보세요!</p>
+      <div class="hands">
+        <button class="hand" data-h="0" type="button">✌️<small>가위 (1)</small></button>
+        <button class="hand" data-h="1" type="button">✊<small>바위 (2)</small></button>
+        <button class="hand" data-h="2" type="button">🖐️<small>보 (3)</small></button>
+      </div>
+      <div class="vs" id="rpsVs"><span>나</span>❔<span>vs</span>❔<span>AI</span></div>
+      <p class="msg" id="rpsMsg">손을 골라 시작해요. 키보드 1, 2, 3도 돼요.</p>
+      <div class="score">
+        <div><small>나</small><strong id="rpsMe">0</strong></div>
+        <div><small>비김</small><strong id="rpsDraw">0</strong></div>
+        <div><small>AI</small><strong id="rpsAi">0</strong></div>
+      </div>
+      <div class="think" id="rpsThink">🤖 AI의 생각: 아직 너에 대해 아는 게 없어. 일단 아무거나 낼게.</div>
+      <div class="hist" id="rpsHist" aria-label="내가 낸 손 기록"></div>
+      <p class="legend">기록에서 빨간 칸은 AI가 내 손을 정확히 맞힌 판이에요.</p>
+      <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="rpsReset" type="button">↺ 처음부터</button></div>
+    </div>
+    <div class="side">
+      <div>
+        <h3>🧠 AI는 이렇게 생각해요</h3>
+        <ol>
+          <li>내가 낸 손을 순서대로 기억해요.</li>
+          <li>"바로 앞 두 번 다음에는 무엇을 냈었지?"를 세어 봐요.</li>
+          <li>가장 많이 나온 손을 예측하고, 그 손을 이기는 손을 내요.</li>
+        </ol>
+        <p style="margin-top:8px">이렇게 <b>지난 데이터에서 반복되는 규칙(패턴)</b>을 찾아 다음을 맞히는 것을 <b>패턴 예측</b>이라고 해요.</p>
+      </div>
+      <div>
+        <h3>💭 생각해 보기</h3>
+        <p>AI를 이기려면 어떻게 내야 할까요?</p>
+        <details><summary>답 보기</summary><p>정말 아무렇게나(무작위로) 내면 AI가 찾을 규칙이 없어요. 사람은 "아까 바위 냈으니 이번엔 가위" 같은 습관이 있어서 AI에게 읽히기 쉬워요.</p></details>
+        <p style="margin-top:10px">쇼핑 앱의 "추천 상품"도 비슷한 원리일까요?</p>
+        <details><summary>답 보기</summary><p>네. 내가 지금까지 본 상품과 산 상품의 패턴을 보고, 다음에 좋아할 만한 것을 예측해 보여 줘요.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 틱택토 -->
+  <section class="panel" id="p-ttt">
+    <div class="play">
+      <h2>⭕ 틱택토 대결</h2>
+      <p class="goal">가로·세로·대각선으로 3개를 먼저 이으면 이겨요. 나는 ✕, AI는 ○예요.</p>
+      <div class="row" style="justify-content:space-between">
+        <div class="seg" role="group" aria-label="AI 수준">
+          <button type="button" data-lv="0">쉬움</button>
+          <button type="button" data-lv="1" class="on">보통</button>
+          <button type="button" data-lv="2">어려움</button>
+        </div>
+        <button class="btn ghost sm" id="tttNew" type="button">↺ 새 판</button>
+      </div>
+      <div class="ttt" id="ttt"></div>
+      <p class="msg" id="tttMsg">내가 먼저 시작해요. 빈칸을 눌러 보세요.</p>
+      <div class="think" id="tttThink">🤖 AI의 생각: 너의 첫 수를 기다리는 중이야.</div>
+      <div class="score">
+        <div><small>나</small><strong id="tttMe">0</strong></div>
+        <div><small>비김</small><strong id="tttDraw">0</strong></div>
+        <div><small>AI</small><strong id="tttAi">0</strong></div>
+      </div>
+    </div>
+    <div class="side">
+      <div>
+        <h3>🧠 AI는 이렇게 생각해요</h3>
+        <p><b>쉬움</b>: 빈칸 중 아무 데나 둬요.</p>
+        <p><b>보통</b>: 이길 수 있는 칸이 있으면 두고, 내가 이길 칸은 막아요.</p>
+        <p><b>어려움</b>: 앞으로 일어날 <b>모든 경우의 수</b>를 끝까지 따져 보고 가장 좋은 칸을 골라요. 이렇게 여러 갈래를 미리 살펴보는 것을 <b>탐색</b>이라고 해요.</p>
+      </div>
+      <div>
+        <h3>💭 생각해 보기</h3>
+        <p>어려움 AI를 이길 수 있을까요?</p>
+        <details><summary>답 보기</summary><p>틱택토는 경우의 수가 적어서 AI가 전부 계산할 수 있어요. 그래서 실수하지 않으면 비기는 것이 최선이에요.</p></details>
+        <p style="margin-top:10px">바둑 AI도 모든 경우를 다 따질까요?</p>
+        <details><summary>답 보기</summary><p>바둑은 경우의 수가 너무 많아 다 계산할 수 없어요. 그래서 많은 대국 데이터로 "좋아 보이는 수"를 배우고, 그 수들 위주로 살펴봐요.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 보물 로봇 -->
+  <section class="panel" id="p-robot">
+    <div class="play">
+      <h2>💎 보물 찾는 로봇</h2>
+      <p class="goal">로봇은 처음에 길을 전혀 몰라요. 보물을 찾으면 <b>상(+10)</b>, 함정에 빠지면 <b>벌(−10)</b>을 받으며 스스로 길을 배워요.</p>
+      <div class="row">
+        <button class="btn" id="rbOne" type="button">▶ 한 번 탐험 보기</button>
+        <button class="btn ghost" id="rbTen" type="button">⏩ 10번 빠르게</button>
+        <button class="btn ghost" id="rbHundred" type="button">⏭ 100번 빠르게</button>
+        <button class="btn ghost sm" id="rbReset" type="button">↺ 기억 지우기</button>
+      </div>
+      <div class="grid6" id="rbGrid"></div>
+      <p class="legend">🤖 로봇 · 💎 보물 · 🕳️ 함정 · 회색은 벽 · 화살표는 로봇이 지금 "가장 좋다"고 배운 방향</p>
+      <div class="score">
+        <div><small>탐험 횟수</small><strong id="rbEp">0</strong></div>
+        <div><small>보물 찾은 횟수</small><strong id="rbWin">0</strong></div>
+        <div><small>마지막 걸음 수</small><strong id="rbSteps">-</strong></div>
+      </div>
+      <small class="legend">최근 탐험의 걸음 수 (빨간색은 함정에 빠지거나 길을 잃은 탐험)</small>
+      <div class="bars" id="rbBars"></div>
+    </div>
+    <div class="side">
+      <div>
+        <h3>🧠 AI는 이렇게 생각해요</h3>
+        <ol>
+          <li>처음에는 아무 방향으로나 움직여 봐요.</li>
+          <li>상을 받으면 "그 칸에서 그 방향은 좋았어!" 하고 점수를 올려요.</li>
+          <li>벌을 받으면 그 방향의 점수를 내려요.</li>
+          <li>점수가 높은 방향을 점점 더 자주 골라요. 가끔은 새 길도 시험해 봐요.</li>
+        </ol>
+        <p style="margin-top:8px">이렇게 <b>해 보고, 결과(상과 벌)로 배우는 방법</b>을 <b>강화학습</b>이라고 해요.</p>
+      </div>
+      <div>
+        <h3>💭 생각해 보기</h3>
+        <p>탐험을 여러 번 할수록 걸음 수 막대는 어떻게 바뀌나요?</p>
+        <details><summary>답 보기</summary><p>처음엔 헤매서 길고 빨간 막대가 많지만, 배울수록 짧아져요. 가장 빠른 길을 찾으면 10걸음 정도로 줄어들어요.</p></details>
+        <p style="margin-top:10px">사람이 자전거를 배우는 것과 어떤 점이 비슷할까요?</p>
+        <details><summary>답 보기</summary><p>넘어지면(벌) 다음엔 조심하고, 잘 달리면(상) 그 방법을 기억해요. 직접 해 보면서 결과로 배우는 점이 같아요.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 과일 분류 -->
+  <section class="panel" id="p-fruit">
+    <div class="play">
+      <h2>🍎 과일 분류 AI</h2>
+      <p class="goal">AI에게 사과와 레몬을 구별하는 법을 가르쳐요. 내가 알려 준 데이터가 곧 AI의 실력이 돼요.</p>
+      <span class="phase" id="frPhase">1단계 · AI 가르치기</span>
+      <div class="fruit-stage" id="frStage"></div>
+      <p class="msg" id="frMsg"></p>
+      <div class="row" id="frBtns" style="justify-content:center"></div>
+      <canvas id="frCanvas" width="880" height="560" aria-label="AI가 배운 데이터 지도: 가로는 크기, 세로는 빨간 정도"></canvas>
+      <p class="legend" style="text-align:center">AI의 데이터 지도 · 가로: 크기(오른쪽일수록 큼) · 세로: 빨간 정도(위로 갈수록 빨강)</p>
+      <div class="row" style="justify-content:center;margin-top:6px"><button class="btn ghost sm" id="frReset" type="button">↺ 처음부터</button></div>
+    </div>
+    <div class="side">
+      <div>
+        <h3>🧠 AI는 이렇게 생각해요</h3>
+        <ol>
+          <li>내가 이름표(사과/레몬)를 붙여 준 과일의 크기와 색을 지도 위에 점으로 찍어요.</li>
+          <li>새 과일이 오면 지도에서 <b>가장 가까운 점 3개</b>를 찾아요.</li>
+          <li>그 3개 중 더 많은 쪽 이름으로 대답해요.</li>
+        </ol>
+        <p style="margin-top:8px">정답이 붙은 예시로 배우는 방법을 <b>지도학습</b>이라고 해요.</p>
+      </div>
+      <div>
+        <h3>💭 생각해 보기</h3>
+        <p>일부러 사과를 레몬이라고 잘못 가르치면 어떻게 될까요? 직접 해 보세요!</p>
+        <details><summary>답 보기</summary><p>AI는 틀린 데이터도 그대로 믿고 배워서 시험에서 틀리게 돼요. 그래서 AI를 만들 때는 <b>데이터를 정확하게 준비하는 일</b>이 아주 중요해요.</p></details>
+        <p style="margin-top:10px">사과와 레몬만 배운 AI에게 귤을 보여 주면?</p>
+        <details><summary>답 보기</summary><p>AI는 배운 것 중에서만 고를 수 있어서 귤도 사과나 레몬 중 하나라고 대답해요. AI는 배우지 않은 것은 알지 못해요.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © 2026 HTHT Edulab · High Tech. High Touch. ·
+  <a href="https://htht-edulab.com/" target="_blank" rel="noopener">HTHT에듀랩 홈페이지</a><br>
+  게임 기록은 저장하지 않으며, 학생 개인정보를 모으지 않아요.
+</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const rand = n => Math.floor(Math.random() * n);
+
+/* ---------- 탭 ---------- */
+const GAMES = ["rps","ttt","robot","fruit"];
+function show(g) {
+  if (!GAMES.includes(g)) g = "rps";
+  document.querySelectorAll(".gtab").forEach(t => t.classList.toggle("on", t.dataset.g === g));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === "p-" + g));
+  if (g === "fruit") drawFruitMap();
+}
+document.querySelectorAll(".gtab").forEach(t => t.addEventListener("click", () => { history.replaceState(null, "", "#" + t.dataset.g); show(t.dataset.g); }));
+addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+/* ---------- 1. 가위바위보 ---------- */
+const HAND = ["✌️","✊","🖐️"], HNAME = ["가위","바위","보"];
+const beats = h => (h + 1) % 3;           // h를 이기는 손: 가위(0)←바위(1)←보(2)←가위
+const R = { hist: [], me: 0, ai: 0, draw: 0, hits: [] };
+function predict() {
+  const h = R.hist, n = h.length;
+  const count = len => {
+    const c = [0,0,0];
+    if (n < len + 1) return null;
+    const key = h.slice(n - len).join("");
+    for (let i = len; i < n; i++) if (h.slice(i - len, i).join("") === key) c[h[i]]++;
+    return c.some(v => v) ? c : null;
+  };
+  const c = count(2) || count(1);
+  if (c) { const m = Math.max(...c); const best = [0,1,2].filter(i => c[i] === m); return { p: best[rand(best.length)], why: "pattern" }; }
+  if (n) { const c0 = [0,0,0]; h.forEach(v => c0[v]++); return { p: c0.indexOf(Math.max(...c0)), why: "freq" }; }
+  return { p: rand(3), why: "none" };
+}
+function playRps(me) {
+  if (R.hist.length >= 20) return;
+  const { p, why } = predict();
+  const ai = beats(p);
+  const res = (me - ai + 3) % 3;          // 0 비김, 1 내가 이김, 2 AI 승
+  R.hits.push(p === me);
+  R.hist.push(me);
+  if (res === 0) R.draw++; else if (res === 1) R.me++; else R.ai++;
+  $("rpsVs").innerHTML = `<span>나</span>${HAND[me]}<span>vs</span>${HAND[ai]}<span>AI</span>`;
+  const m = $("rpsMsg");
+  m.className = "msg " + (res === 1 ? "win" : res === 2 ? "lose" : "");
+  m.textContent = (res === 1 ? "🎉 이겼어요!" : res === 2 ? "😮 AI가 이겼어요." : "🤝 비겼어요.") + `  (${R.hist.length}/20판)`;
+  const reason = why === "pattern" ? "너의 최근 순서를 보니" : why === "freq" ? "네가 가장 많이 낸 손을 보니" : "아직 잘 모르지만";
+  $("rpsThink").textContent = `🤖 AI의 생각: ${reason} ${HNAME[p]}를 낼 것 같았어. 그래서 ${HNAME[ai]}를 냈지. ` + (p === me ? "역시 맞혔다!" : "이번엔 틀렸네.");
+  $("rpsMe").textContent = R.me; $("rpsAi").textContent = R.ai; $("rpsDraw").textContent = R.draw;
+  $("rpsHist").innerHTML = R.hist.map((v, i) => `<i class="${R.hits[i] ? "hit" : ""}">${HAND[v]}</i>`).join("");
+  if (R.hist.length >= 20) {
+    const acc = Math.round(R.hits.filter(Boolean).length / 20 * 100);
+    m.className = "msg " + (R.me > R.ai ? "win" : R.me < R.ai ? "lose" : "");
+    m.textContent = `🏁 끝! ${R.me} : ${R.ai} ${R.me > R.ai ? "AI를 이겼어요!" : R.me < R.ai ? "AI의 승리예요." : "무승부예요."} AI 예측 성공률 ${acc}%`;
+  }
+}
+function resetRps() {
+  Object.assign(R, { hist: [], me: 0, ai: 0, draw: 0, hits: [] });
+  $("rpsVs").innerHTML = "<span>나</span>❔<span>vs</span>❔<span>AI</span>";
+  $("rpsMsg").className = "msg"; $("rpsMsg").textContent = "손을 골라 시작해요. 키보드 1, 2, 3도 돼요.";
+  $("rpsThink").textContent = "🤖 AI의 생각: 아직 너에 대해 아는 게 없어. 일단 아무거나 낼게.";
+  ["rpsMe","rpsAi","rpsDraw"].forEach(i => $(i).textContent = 0);
+  $("rpsHist").innerHTML = "";
+}
+document.querySelectorAll(".hand").forEach(b => b.addEventListener("click", () => playRps(+b.dataset.h)));
+$("rpsReset").addEventListener("click", resetRps);
+addEventListener("keydown", e => {
+  if (!$("p-rps").classList.contains("on") || e.repeat) return;
+  const k = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code];
+  if (k !== undefined) playRps(k);
+});
+
+/* ---------- 2. 틱택토 ---------- */
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const T = { b: Array(9).fill(""), lv: 1, over: false, me: 0, ai: 0, draw: 0, nodes: 0 };
+function winner(b) {
+  for (const l of LINES) if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[0]] === b[l[2]]) return { w: b[l[0]], line: l };
+  return b.every(Boolean) ? { w: "draw" } : null;
+}
+function minimax(b, turn) {
+  T.nodes++;
+  const r = winner(b);
+  if (r) return r.w === "O" ? 10 : r.w === "X" ? -10 : 0;
+  const scores = [];
+  for (let i = 0; i < 9; i++) if (!b[i]) { b[i] = turn; scores.push(minimax(b, turn === "O" ? "X" : "O")); b[i] = ""; }
+  const s = turn === "O" ? Math.max(...scores) : Math.min(...scores);
+  return s > 0 ? s - 1 : s < 0 ? s + 1 : 0;   // 빨리 이기고 늦게 지는 쪽을 선호
+}
+function findLineMove(b, who) {
+  for (const l of LINES) {
+    const v = l.map(i => b[i]);
+    if (v.filter(x => x === who).length === 2 && v.includes("")) return l[v.indexOf("")];
+  }
+  return -1;
+}
+function aiMove() {
+  const b = T.b, empty = b.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+  let mv, think;
+  if (T.lv === 0) { mv = empty[rand(empty.length)]; think = "아무 칸이나 골랐어."; }
+  else if (T.lv === 1) {
+    mv = findLineMove(b, "O");
+    if (mv >= 0) think = "여기 두면 내가 이겨!";
+    else if ((mv = findLineMove(b, "X")) >= 0) think = "여기를 막지 않으면 네가 이기겠는걸? 막았어.";
+    else { mv = empty[rand(empty.length)]; think = "급한 곳이 없어서 아무 데나 뒀어."; }
+  } else {
+    T.nodes = 0; let best = -Infinity, cands = [];
+    for (const i of empty) { b[i] = "O"; const s = minimax(b, "X"); b[i] = ""; if (s > best) { best = s; cands = [i]; } else if (s === best) cands.push(i); }
+    mv = cands[rand(cands.length)];
+    think = `앞으로 벌어질 ${T.nodes.toLocaleString()}가지 경우를 모두 따져 봤어. ` + (best > 0 ? "이제 내가 이기는 길이 보여!" : best < 0 ? "음… 어떻게 해도 어려운걸." : "서로 실수가 없으면 비기겠네.");
+  }
+  b[mv] = "O";
+  $("tttThink").textContent = "🤖 AI의 생각: " + think;
+}
+function drawTtt(line) {
+  $("ttt").innerHTML = T.b.map((v, i) => `<button class="cell ${v === "X" ? "x" : v === "O" ? "o" : ""} ${line && line.includes(i) ? "win" : ""}" data-i="${i}" type="button" aria-label="${i + 1}번 칸 ${v ? (v === "X" ? "나" : "AI") : "빈칸"}">${v === "X" ? "✕" : v === "O" ? "○" : ""}</button>`).join("");
+}
+function endCheck() {
+  const r = winner(T.b);
+  if (!r) return false;
+  T.over = true;
+  const m = $("tttMsg");
+  if (r.w === "X") { T.me++; m.className = "msg win"; m.textContent = "🎉 이겼어요! 새 판을 눌러 다시 해 봐요."; }
+  else if (r.w === "O") { T.ai++; m.className = "msg lose"; m.textContent = "😮 AI가 이겼어요. 어디서 놓쳤을까요?"; }
+  else { T.draw++; m.className = "msg"; m.textContent = "🤝 비겼어요!"; }
+  $("tttMe").textContent = T.me; $("tttAi").textContent = T.ai; $("tttDraw").textContent = T.draw;
+  drawTtt(r.line);
+  return true;
+}
+$("ttt").addEventListener("click", e => {
+  const c = e.target.closest(".cell"); if (!c || T.over) return;
+  const i = +c.dataset.i; if (T.b[i]) return;
+  T.b[i] = "X";
+  if (endCheck()) return;
+  aiMove(); drawTtt();
+  if (!endCheck()) { $("tttMsg").className = "msg"; $("tttMsg").textContent = "내 차례예요."; }
+});
+function newTtt() { T.b = Array(9).fill(""); T.over = false; $("tttMsg").className = "msg"; $("tttMsg").textContent = "내가 먼저 시작해요. 빈칸을 눌러 보세요."; $("tttThink").textContent = "🤖 AI의 생각: 너의 첫 수를 기다리는 중이야."; drawTtt(); }
+$("tttNew").addEventListener("click", newTtt);
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  T.lv = +b.dataset.lv; document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b)); newTtt();
+}));
+drawTtt();
+
+/* ---------- 3. 보물 찾는 로봇 (Q-러닝) ---------- */
+const N = 6, START = 0, GOAL = 35;
+const WALLS = new Set([8, 14, 20, 22, 27]), TRAPS = new Set([4, 16, 31]);
+const MOVES = [[-1,0,"↑"],[0,1,"→"],[1,0,"↓"],[0,-1,"←"]];
+const RB = { Q: [], ep: 0, win: 0, log: [], busy: false };
+function resetQ() { RB.Q = Array.from({ length: N * N }, () => [0,0,0,0]); RB.ep = 0; RB.win = 0; RB.log = []; }
+function step(s, a) {
+  const r = Math.floor(s / N) + MOVES[a][0], c = s % N + MOVES[a][1];
+  if (r < 0 || r >= N || c < 0 || c >= N || WALLS.has(r * N + c)) return { s2: s, rw: -1, done: false };
+  const s2 = r * N + c;
+  if (s2 === GOAL) return { s2, rw: 10, done: true };
+  if (TRAPS.has(s2)) return { s2, rw: -10, done: true };
+  return { s2, rw: -0.1, done: false };
+}
+function choose(s, eps) {
+  if (Math.random() < eps) return rand(4);
+  const q = RB.Q[s], m = Math.max(...q), best = [0,1,2,3].filter(i => q[i] === m);
+  return best[rand(best.length)];
+}
+const epsNow = () => Math.max(0.05, 0.6 * Math.pow(0.97, RB.ep));
+// 한 번 탐험하고 지나간 칸 목록을 돌려줌
+function runEpisode() {
+  let s = START; const path = [s]; const eps = epsNow(); let found = false;
+  for (let t = 0; t < 80; t++) {
+    const a = choose(s, eps), { s2, rw, done } = step(s, a);
+    const target = rw + (done ? 0 : 0.9 * Math.max(...RB.Q[s2]));
+    RB.Q[s][a] += 0.5 * (target - RB.Q[s][a]);
+    s = s2; path.push(s);
+    if (done) { found = s2 === GOAL; break; }
+  }
+  RB.ep++; if (found) RB.win++;
+  RB.log.push({ steps: path.length - 1, found }); if (RB.log.length > 40) RB.log.shift();
+  return path;
+}
+function drawRobot(pos) {
+  let h = "";
+  for (let i = 0; i < N * N; i++) {
+    const cls = WALLS.has(i) ? "wall" : TRAPS.has(i) ? "trap" : i === GOAL ? "goal" : "";
+    let inner = i === GOAL ? "💎" : TRAPS.has(i) ? "🕳️" : "";
+    if (!cls && RB.ep > 0) {
+      const q = RB.Q[i], m = Math.max(...q);
+      if (q.some(v => v !== 0)) {
+        inner = `<span class="ar">${MOVES[q.indexOf(m)][2]}</span>`;
+        const t = Math.max(0, Math.min(1, (m + 2) / 12));
+        h += `<div class="g" style="background:rgba(36,96,92,${(0.08 + t * 0.4).toFixed(2)})">${inner}${i === pos ? '<span class="bot">🤖</span>' : ""}</div>`;
+        continue;
+      }
+    }
+    h += `<div class="g ${cls}">${inner}${i === pos ? '<span class="bot">🤖</span>' : ""}</div>`;
+  }
+  $("rbGrid").innerHTML = h;
+  $("rbEp").textContent = RB.ep; $("rbWin").textContent = RB.win;
+  const last = RB.log[RB.log.length - 1];
+  $("rbSteps").textContent = last ? last.steps + (last.found ? "" : " ✕") : "-";
+  const mx = Math.max(10, ...RB.log.map(l => l.steps));
+  $("rbBars").innerHTML = RB.log.map(l => `<i class="${l.found ? "" : "fail"}" style="height:${(l.steps / mx * 100).toFixed(0)}%" title="${l.steps}걸음"></i>`).join("");
+}
+function setBusy(b) { RB.busy = b; ["rbOne","rbTen","rbHundred","rbReset"].forEach(id => $(id).disabled = b); }
+$("rbOne").addEventListener("click", () => {
+  if (RB.busy) return; setBusy(true);
+  const path = runEpisode(); let k = 0;
+  const timer = setInterval(() => {
+    drawRobot(path[k]);
+    if (++k >= path.length) { clearInterval(timer); setBusy(false); }
+  }, 140);
+});
+$("rbTen").addEventListener("click", () => { for (let i = 0; i < 10; i++) runEpisode(); drawRobot(START); });
+$("rbHundred").addEventListener("click", () => { for (let i = 0; i < 100; i++) runEpisode(); drawRobot(START); });
+$("rbReset").addEventListener("click", () => { resetQ(); drawRobot(START); });
+resetQ(); drawRobot(START);
+
+/* ---------- 4. 과일 분류 (최근접 이웃) ---------- */
+const TRAIN_N = 8, TEST_N = 5;
+const F = { phase: "train", data: [], cur: null, i: 0, right: 0, last: null };
+function makeFruit(kind) {
+  kind = kind || (Math.random() < 0.5 ? "apple" : "lemon");
+  const r = (a, b) => a + Math.random() * (b - a);
+  return kind === "apple" ? { kind, size: r(0.45, 0.95), red: r(0.55, 1) } : { kind, size: r(0.2, 0.7), red: r(0, 0.4) };
+}
+function fruitColor(red) {     // 노랑(#f3d23c) → 빨강(#d63a2f)
+  const m = (a, b) => Math.round(a + (b - a) * red);
+  return `rgb(${m(243,214)},${m(210,58)},${m(60,47)})`;
+}
+function fruitHtml(f) { const d = Math.round(50 + f.size * 70); return `<div class="fruit" style="width:${d}px;height:${d}px;background:${fruitColor(f.red)}"></div>`; }
+function knn(f) {
+  const near = F.data.map(d => ({ d, dist: Math.hypot(d.size - f.size, d.red - f.red) })).sort((a, b) => a.dist - b.dist).slice(0, 3);
+  const apple = near.filter(n => n.d.label === "apple").length;
+  return { guess: apple >= 2 ? "apple" : "lemon", near };
+}
+const NAME = { apple: "🍎 사과", lemon: "🍋 레몬" };
+function frRender() {
+  const btns = $("frBtns"), msg = $("frMsg");
+  if (F.phase === "train") {
+    $("frPhase").textContent = `1단계 · AI 가르치기 (${F.i + 1}/${TRAIN_N})`;
+    $("frStage").innerHTML = fruitHtml(F.cur);
+    msg.className = "msg"; msg.textContent = "이 과일은 무엇일까요? 이름표를 붙여 AI에게 알려 주세요.";
+    btns.innerHTML = `<button class="btn" data-l="apple" type="button">🍎 사과예요</button><button class="btn" data-l="lemon" type="button" style="background:#c9a400">🍋 레몬이에요</button>`;
+  } else if (F.phase === "test") {
+    $("frPhase").textContent = `2단계 · AI 시험 보기 (${F.i + 1}/${TEST_N})`;
+    $("frStage").innerHTML = fruitHtml(F.cur) + `<div style="font-size:18px">🤖 AI의 대답: <b>${NAME[F.last.guess]}</b></div>`;
+    msg.className = "msg"; msg.textContent = "AI가 가장 가까운 점 3개를 보고 대답했어요. 맞았는지 채점해 주세요.";
+    btns.innerHTML = `<button class="btn" data-ok="1" type="button">⭕ 맞았어요</button><button class="btn ghost" data-ok="0" type="button">❌ 틀렸어요</button>`;
+  } else {
+    $("frPhase").textContent = "결과";
+    $("frStage").innerHTML = `<div style="font-size:42px">${F.right >= 4 ? "🏆" : F.right >= 3 ? "👍" : "🤔"}</div>`;
+    msg.className = "msg " + (F.right >= 4 ? "win" : "");
+    msg.textContent = `AI가 ${TEST_N}문제 중 ${F.right}문제를 맞혔어요! ` + (F.right >= 4 ? "잘 가르쳤네요." : "데이터를 다시 살펴보고 새로 가르쳐 볼까요?");
+    btns.innerHTML = "";
+  }
+  drawFruitMap();
+}
+$("frBtns").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (F.phase === "train") {
+    F.data.push({ ...F.cur, label: b.dataset.l });
+    F.i++;
+    if (F.i >= TRAIN_N) { F.phase = "test"; F.i = 0; F.right = 0; nextTest(); }
+    else F.cur = makeFruit(F.i < 2 ? (F.i === 0 ? "apple" : "lemon") : null);
+  } else if (F.phase === "test") {
+    if (b.dataset.ok === "1") F.right++;
+    F.i++;
+    if (F.i >= TEST_N) { F.phase = "done"; F.cur = null; F.last = null; }
+    else nextTest();
+  }
+  frRender();
+});
+function nextTest() { F.cur = makeFruit(); F.last = knn(F.cur); }
+function resetFruit() { Object.assign(F, { phase: "train", data: [], i: 0, right: 0, last: null, cur: makeFruit("apple") }); frRender(); }
+$("frReset").addEventListener("click", resetFruit);
+function drawFruitMap() {
+  const cv = $("frCanvas"), g = cv.getContext("2d"), W = cv.width, H = cv.height, P = 50;
+  const X = v => P + v * (W - 2 * P), Y = v => H - P - v * (H - 2 * P);
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = "#d9e3e1"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(P, P / 2); g.lineTo(P, H - P); g.lineTo(W - P / 2, H - P); g.stroke();
+  g.fillStyle = "#5f6f6c"; g.font = "24px Pretendard, sans-serif";
+  g.fillText("크기 →", W - P - 80, H - 14); g.save(); g.translate(26, P + 110); g.rotate(-Math.PI / 2); g.fillText("빨간 정도 →", 0, 0); g.restore();
+  if (F.last && F.cur) {
+    g.strokeStyle = "rgba(23,62,60,.5)"; g.setLineDash([8, 6]); g.lineWidth = 3;
+    F.last.near.forEach(n => { g.beginPath(); g.moveTo(X(F.cur.size), Y(F.cur.red)); g.lineTo(X(n.d.size), Y(n.d.red)); g.stroke(); });
+    g.setLineDash([]);
+  }
+  g.font = "34px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  F.data.forEach(d => g.fillText(d.label === "apple" ? "🍎" : "🍋", X(d.size), Y(d.red)));
+  if (F.cur && F.phase === "test") {
+    g.beginPath(); g.arc(X(F.cur.size), Y(F.cur.red), 20, 0, Math.PI * 2); g.fillStyle = fruitColor(F.cur.red); g.fill();
+    g.lineWidth = 4; g.strokeStyle = "#173e3c"; g.stroke();
+    g.fillStyle = "#173e3c"; g.font = "bold 24px Pretendard, sans-serif"; g.fillText("새 과일 ?", X(F.cur.size), Y(F.cur.red) - 38);
+  }
+  g.textAlign = "start"; g.textBaseline = "alphabetic";
+  if (!F.data.length) { g.fillStyle = "#9aa8a5"; g.font = "26px Pretendard, sans-serif"; g.textAlign = "center"; g.fillText("과일에 이름표를 붙이면 여기에 점이 생겨요", W / 2, H / 2); g.textAlign = "start"; }
+}
+resetFruit();
+
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

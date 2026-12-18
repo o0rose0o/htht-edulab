@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>타자연습 | HTHT에듀랩 학습 포털</title>
+<meta name="claude:search" content="한글 두벌식과 영어 타자연습 프로그램입니다. 자리 연습, 낱말, 짧은 글, 긴 글 단계가 있고 화상 키보드에 다음 글쇠와 손가락을 표시합니다. 한컴타자연습과 비슷한 학생용 타자 연습.">
+<meta name="description" content="HTHT에듀랩 학습 포털 타자연습 - 자리 연습, 낱말 연습, 짧은 글, 긴 글 연습">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --brand:#173e3c; --brand-2:#24605c; --brand-soft:#e7f0ef;
+    --accent:#f2a541; --accent-soft:#fff3e0;
+    --ink:#1d2725; --muted:#5f6f6c; --line:#d9e3e1; --bg:#f6f8f7; --card:#ffffff;
+    --ok:#1f8a5b; --bad:#d64545; --bad-soft:#fde8e8;
+    --f-pinky:#f9dde6; --f-ring:#fde9cc; --f-middle:#dcf1d6; --f-index:#d9eaf9; --f-thumb:#e8e2f6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  a{color:inherit}
+  /* 공통 헤더 */
+  .top{background:var(--brand);color:#fff;position:sticky;top:0;z-index:10}
+  .top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:12px 20px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:18px;letter-spacing:-.3px}
+  .logo-mark{background:#fff;color:var(--brand);border-radius:8px;padding:3px 7px;font-size:14px;font-weight:900}
+  .logo small{font-weight:500;opacity:.8;font-size:13px;margin-left:2px}
+  .nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+  .nav a{text-decoration:none;padding:7px 12px;border-radius:999px;font-size:14px;opacity:.85}
+  .nav a:hover{background:rgba(255,255,255,.12);opacity:1}
+  .nav a.on{background:#fff;color:var(--brand);opacity:1;font-weight:700}
+  .nav a.soon::after{content:"준비 중";font-size:10px;margin-left:5px;background:rgba(255,255,255,.18);padding:1px 6px;border-radius:999px}
+
+  main{max-width:1180px;margin:0 auto;padding:22px 20px 40px}
+  .title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  h1{margin:0;font-size:26px;letter-spacing:-.5px}
+  .sub{margin:2px 0 0;color:var(--muted);font-size:14px}
+  .lang{display:flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px}
+  .lang button{border:0;background:none;padding:7px 16px;border-radius:999px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
+  .lang button.on{background:var(--brand);color:#fff}
+
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+  .tab{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:.15s}
+  .tab b{display:block;font-size:16px}
+  .tab span{font-size:13px;color:var(--muted)}
+  .tab:hover{border-color:var(--brand-2)}
+  .tab.on{border-color:var(--brand);background:var(--brand-soft)}
+  .tab .num{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;text-align:center;font-size:12px;line-height:22px;margin-right:6px}
+
+  .stages{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .stage{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+  .stage.on{background:var(--accent);border-color:var(--accent);color:#3b2600;font-weight:700}
+
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  .stat small{display:block;color:var(--muted);font-size:12px}
+  .stat strong{font-size:24px;font-variant-numeric:tabular-nums}
+  .stat em{font-style:normal;font-size:13px;color:var(--muted);margin-left:3px}
+  .bar{height:6px;background:var(--brand-soft);border-radius:999px;margin-top:6px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--brand-2);transition:width .2s}
+
+  .board{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:14px;min-height:230px}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .finger-tag:empty{display:none}
+  .finger-tag{background:var(--accent-soft);color:#7a4a00;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px}
+
+  /* 자리 연습 */
+  .keys-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0 6px}
+  .k{width:62px;height:72px;border-radius:12px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;color:#9aa8a5;background:#fafcfb}
+  .k.done{color:var(--ok);border-color:#bfe3d0;background:#f1faf5}
+  .k.cur{color:#fff;background:var(--brand);border-color:var(--brand);transform:translateY(-4px);box-shadow:0 6px 14px rgba(23,62,60,.25)}
+  .k.shake{animation:shake .25s;background:var(--bad)!important;border-color:var(--bad)!important}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  /* 글 연습 */
+  .prev-line{color:#a9b6b3;font-size:18px;min-height:28px;margin-bottom:6px;white-space:pre-wrap}
+  .target{font-size:28px;font-weight:600;letter-spacing:.5px;line-height:1.6;white-space:pre-wrap;word-break:keep-all;min-height:46px}
+  .target span{border-bottom:3px solid transparent;border-radius:2px}
+  .target .c{color:var(--ok)}
+  .target .w{color:var(--bad);background:var(--bad-soft)}
+  .target .p{color:var(--brand-2);background:var(--brand-soft)}
+  .target .n{border-bottom-color:var(--accent)}
+  .target .sp.w{background:var(--bad)}
+  #typeInput{width:100%;font:inherit;font-size:26px;padding:12px 16px;border:2px solid var(--line);border-radius:12px;margin:12px 0 10px;outline:none;background:#fcfdfd}
+  #typeInput:focus{border-color:var(--brand-2);box-shadow:0 0 0 4px rgba(36,96,92,.12)}
+  .next-lines{color:var(--muted);font-size:16px}
+  .next-lines div{padding:3px 0;border-top:1px dashed var(--line)}
+  .next-lines div:first-child{border-top:0}
+  .word-queue{display:flex;gap:10px;flex-wrap:wrap}
+  .word-queue span{background:var(--bg);border-radius:8px;padding:2px 10px}
+
+  /* 키보드 */
+  .kb-wrap{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+  .kb{display:flex;flex-direction:column;gap:6px;max-width:860px;margin:0 auto;user-select:none}
+  .kb-row{display:flex;gap:6px}
+  .key{flex:1 1 0;min-width:0;height:50px;border-radius:9px;border:1px solid rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:#3d4a48;position:relative;transition:.1s}
+  .key .ko{font-size:17px;font-weight:700;line-height:1.1}
+  .key .en{font-size:11px;opacity:.7}
+  .key.wide15{flex-grow:1.5}.key.wide175{flex-grow:1.75}.key.wide2{flex-grow:2.25}.key.space{flex-grow:6.5}
+  .key.home::after{content:"";position:absolute;bottom:6px;width:12px;height:2px;background:#3d4a48;border-radius:2px;opacity:.5}
+  .f-pinky{background:var(--f-pinky)}.f-ring{background:var(--f-ring)}.f-middle{background:var(--f-middle)}.f-index{background:var(--f-index)}.f-thumb{background:var(--f-thumb)}.f-none{background:#eef2f1}
+  .key.next{background:var(--brand)!important;color:#fff;transform:translateY(-2px);box-shadow:0 4px 10px rgba(23,62,60,.35)}
+  .key.press{outline:3px solid var(--accent)}
+  .legend{display:flex;gap:14px;justify-content:center;margin-top:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.08)}
+
+  .actions{display:flex;gap:10px;justify-content:center;margin-top:14px}
+  .btn{border:0;border-radius:999px;padding:10px 20px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .btn:hover{filter:brightness(1.08)}
+
+  .start-overlay{text-align:center;padding:30px 0;color:var(--muted)}
+  .start-overlay b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
+
+  dialog{border:0;border-radius:20px;padding:0;max-width:460px;width:92%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(10,30,28,.45)}
+  .result-head{background:var(--brand);color:#fff;padding:20px 24px}
+  .result-head h2{margin:0;font-size:22px}
+  .result-head p{margin:4px 0 0;opacity:.85;font-size:14px}
+  .result-body{padding:20px 24px}
+  .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .result-grid div{background:var(--bg);border-radius:12px;padding:10px 14px}
+  .result-grid small{display:block;color:var(--muted);font-size:12px}
+  .result-grid strong{font-size:22px}
+  .medal{font-size:15px;margin:14px 0 4px;font-weight:700;color:var(--brand)}
+  .miss{font-size:14px;color:var(--muted);margin-top:8px}
+  .miss b{color:var(--bad);background:var(--bad-soft);border-radius:6px;padding:0 6px;margin-right:4px}
+  .result-actions{display:flex;gap:8px;justify-content:flex-end;padding:0 24px 20px}
+
+  .mobile-note{display:none;background:var(--accent-soft);color:#7a4a00;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 20px 30px}
+  footer a{color:var(--brand-2)}
+
+  @media (max-width:820px){
+    .tabs{grid-template-columns:repeat(2,1fr)}
+    .stats{grid-template-columns:repeat(3,1fr)}
+    .stat:nth-child(n+4){display:none}
+    .target{font-size:22px}
+    .key .ko{font-size:14px}.key{height:42px}
+    .mobile-note{display:block}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="../"><span class="logo-mark">H+</span>HTHT에듀랩 <small>학습 포털</small></a>
+    <nav class="nav" aria-label="포털 메뉴">
+      <a href="./" class="on">타자연습</a>
+      <a href="../#menu" class="soon">코딩·AI 놀이터</a>
+      <a href="../#menu" class="soon">로봇·VR 체험</a>
+      <a href="../#menu" class="soon">복습 퀴즈</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="title-row">
+    <div>
+      <h1>⌨️ 타자연습</h1>
+      <p class="sub">손가락 자리부터 긴 글까지, 한 단계씩 올라가 봐요.</p>
+    </div>
+    <div class="lang" role="group" aria-label="언어 선택">
+      <button type="button" data-lang="ko" class="on">한글</button>
+      <button type="button" data-lang="en">영어</button>
+    </div>
+  </div>
+
+  <p class="mobile-note">📱 타자연습은 실제 키보드가 있는 컴퓨터에서 하는 것이 가장 좋아요.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-mode="keys"><b><span class="num">1</span>자리 연습</b><span>손가락 자리 익히기</span></button>
+    <button class="tab" data-mode="words"><b><span class="num">2</span>낱말 연습</b><span>짧은 낱말 빠르게</span></button>
+    <button class="tab" data-mode="short"><b><span class="num">3</span>짧은 글 연습</b><span>한 문장씩 정확하게</span></button>
+    <button class="tab" data-mode="long"><b><span class="num">4</span>긴 글 연습</b><span>끝까지 집중해서</span></button>
+  </div>
+
+  <div class="stages" id="stages"></div>
+
+  <div class="stats">
+    <div class="stat"><small>현재 타수</small><strong id="sSpeed">0</strong><em>타/분</em></div>
+    <div class="stat"><small>정확도</small><strong id="sAcc">100</strong><em>%</em></div>
+    <div class="stat"><small>진행</small><strong id="sProg">0/0</strong><div class="bar"><i id="sBar"></i></div></div>
+    <div class="stat"><small>경과 시간</small><strong id="sTime">0:00</strong></div>
+    <div class="stat"><small>나의 최고 기록</small><strong id="sBest">-</strong><em id="sBestUnit"></em></div>
+  </div>
+
+  <section class="board" id="board" aria-live="polite"></section>
+
+  <section class="kb-wrap">
+    <div class="kb" id="kb"></div>
+    <div class="legend">
+      <span><i class="f-pinky"></i>새끼손가락</span>
+      <span><i class="f-ring"></i>약손가락</span>
+      <span><i class="f-middle"></i>가운뎃손가락</span>
+      <span><i class="f-index"></i>집게손가락</span>
+      <span><i class="f-thumb"></i>엄지손가락</span>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" id="btnRestart" type="button">↺ 처음부터 다시</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="resultDlg">
+  <div class="result-head"><h2 id="rTitle">연습 완료!</h2><p id="rSub"></p></div>
+  <div class="result-body">
+    <div class="result-grid">
+      <div><small>평균 타수</small><strong id="rSpeed">0</strong> 타/분</div>
+      <div><small>정확도</small><strong id="rAcc">0</strong> %</div>
+      <div><small>걸린 시간</small><strong id="rTime">0:00</strong></div>
+      <div><small>오타 수</small><strong id="rErr">0</strong> 개</div>
+    </div>
+    <p class="medal" id="rMedal"></p>
+    <p class="miss" id="rMiss"></p>
+  </div>
+  <div class="result-actions">
+    <button class="btn ghost" id="rNext" type="button">다음 단계</button>
+    <button class="btn primary" id="rAgain" type="button">다시 하기</button>
+  </div>
+</dialog>
+
+<footer>
+  © 2026 HTHT Edulab · High Tech. High Touch. ·
+  <a href="https://htht-edulab.com/" target="_blank" rel="noopener">HTHT에듀랩 홈페이지</a> ·
+  <a href="https://blog.naver.com/nadia721" target="_blank" rel="noopener">블로그</a><br>
+  기록은 이 컴퓨터의 브라우저에만 저장되며, 이름 등 개인정보는 따로 모으지 않아요.
+</footer>
+
+<script>
+(() => {
+"use strict";
+
+/* ===================== 1. 연습 자료 (직접 작성한 문장) ===================== */
+const DATA = {
+  ko: {
+    keyStages: [
+      { name: "기본 자리", keys: "ㅁㄴㅇㄹㅓㅏㅣ" },
+      { name: "검지 늘이기", keys: "ㅁㄴㅇㄹㅎㅗㅓㅏㅣ" },
+      { name: "윗자리", keys: "ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ" },
+      { name: "아랫자리", keys: "ㅋㅌㅊㅍㅠㅜㅡ" },
+      { name: "Shift 자리", keys: "ㅃㅉㄸㄲㅆㅒㅖ" },
+      { name: "전체 복습", keys: "ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔㅁㄴㅇㄹㅎㅗㅓㅏㅣㅋㅌㅊㅍㅠㅜㅡ" }
+    ],
+    words: [
+      "학교","친구","선생님","도서관","교실","운동장","급식","시간표","숙제","발표",
+      "토론","협력","배려","존중","약속","질서","규칙","시민","이웃","마을",
+      "지도","지역","환경","에너지","날씨","기후","나무","바다","강물","하늘",
+      "컴퓨터","키보드","마우스","인터넷","검색","코딩","로봇","센서","드론","데이터",
+      "인공지능","알고리즘","프로그램","가상현실","메타버스","스마트폰","클라우드","디지털","비밀번호","저작권",
+      "개인정보","출처","댓글","미래","꿈","도전","실험","관찰","기록","질문",
+      "읽기","앉기","많다","넓다","값","닭","흙","밝다","젊다","없다",
+      "과자","사과","원숭이","교과서","의자","외국","회의","귀걸이","왜냐하면","괜찮아"
+    ],
+    sentences: [
+      "직접 해 보면 더 오래 기억에 남아요.",
+      "비밀번호는 친한 친구에게도 알려 주지 않아요.",
+      "글이나 사진을 쓸 때는 출처를 꼭 밝혀요.",
+      "인공지능은 질문에 답을 찾도록 돕는 도구예요.",
+      "데이터를 모아 정리하면 숨은 규칙이 보여요.",
+      "작은 로봇도 센서가 있으면 길을 찾을 수 있어요.",
+      "지도를 펼치면 우리 동네가 한눈에 들어와요.",
+      "서로 다른 생각을 듣는 것이 토론의 시작이에요.",
+      "투표는 내 생각을 나타내는 소중한 방법이에요.",
+      "쓰지 않는 전등을 끄면 에너지를 아낄 수 있어요.",
+      "댓글을 쓰기 전에 읽는 사람의 마음을 생각해요.",
+      "실수해도 괜찮아요, 다시 해 보면 돼요.",
+      "코딩은 컴퓨터에게 일하는 순서를 알려 주는 일이에요.",
+      "모르는 것을 질문하는 용기가 배움을 키워요.",
+      "함께 정한 규칙은 모두가 지킬 때 힘이 생겨요.",
+      "인터넷에서 본 정보가 맞는지 한 번 더 확인해요.",
+      "드론은 하늘에서 넓은 곳을 살펴볼 수 있어요.",
+      "가상현실로 가 보지 못한 곳을 여행할 수 있어요.",
+      "우리 마을의 문제를 찾아 해결 방법을 함께 고민해요.",
+      "천천히 정확하게 치다 보면 속도는 저절로 붙어요."
+    ],
+    longTexts: [
+      { title: "디지털 시민이 되는 길", lines: [
+        "우리는 매일 인터넷으로 친구와 이야기하고 정보를 찾아요.",
+        "온라인 공간도 교실처럼 함께 지키는 약속이 필요해요.",
+        "다른 사람의 사진이나 글을 쓸 때는 허락을 받고 출처를 밝혀요.",
+        "내 이름과 주소, 전화번호 같은 개인정보는 소중하게 지켜요.",
+        "화가 날 때 바로 댓글을 쓰기보다 한 번 더 생각해요.",
+        "따뜻한 말 한마디가 온라인 공간을 더 밝게 만들어요."
+      ]},
+      { title: "인공지능과 함께하는 하루", lines: [
+        "아침에 스피커에게 오늘 날씨를 물어보면 바로 대답해 줘요.",
+        "지도 앱은 길이 막히지 않는 길을 골라 알려 줘요.",
+        "이런 일을 돕는 것이 바로 인공지능이에요.",
+        "인공지능은 많은 데이터를 보고 규칙을 찾아내며 배워요.",
+        "하지만 인공지능의 답이 늘 맞는 것은 아니에요.",
+        "그래서 결과를 그대로 믿기보다 스스로 따져 보는 힘이 필요해요."
+      ]},
+      { title: "우리 동네 지도 만들기", lines: [
+        "우리 모둠은 학교 주변을 걸으며 동네 지도를 만들었어요.",
+        "도서관과 공원, 버스 정류장의 위치를 하나씩 표시했어요.",
+        "걷다 보니 횡단보도가 멀어서 불편한 곳도 발견했어요.",
+        "우리는 이 문제를 사진과 함께 정리해서 발표했어요.",
+        "지도는 장소를 알려 줄 뿐 아니라 문제를 보여 주기도 해요.",
+        "내가 사는 곳을 자세히 살펴보는 것이 좋은 시민의 첫걸음이에요."
+      ]}
+    ]
+  },
+  en: {
+    keyStages: [
+      { name: "Home Row", keys: "asdfjkl;" },
+      { name: "Index Stretch", keys: "asdfghjkl;" },
+      { name: "Top Row", keys: "qwertyuiop" },
+      { name: "Bottom Row", keys: "zxcvbnm,." },
+      { name: "Capital Letters", keys: "ASDFGHJKLQWERTYUIOP" },
+      { name: "All Keys", keys: "qwertyuiopasdfghjklzxcvbnm" }
+    ],
+    words: [
+      "school","friend","teacher","library","class","lunch","homework","team","idea","map",
+      "city","river","earth","energy","green","robot","sensor","drone","data","code",
+      "computer","keyboard","mouse","search","online","safe","password","digital","future","dream",
+      "kind","share","help","vote","rule","world","people","music","story","question",
+      "Korea","Seoul","Monday","English","Science","Hello","Thank","Happy","Smart","Great"
+    ],
+    sentences: [
+      "Try it yourself and you will remember it longer.",
+      "Never share your password with anyone.",
+      "A robot can find its way with a simple sensor.",
+      "Data can show us patterns we did not see before.",
+      "Listen to other ideas before you share your own.",
+      "Turn off the lights when you leave the room.",
+      "Coding is telling a computer what to do, step by step.",
+      "It is okay to make mistakes and try again.",
+      "Check the facts before you believe what you read online.",
+      "Slow and steady typing makes you fast in the end."
+    ],
+    longTexts: [
+      { title: "Be a Good Digital Citizen", lines: [
+        "We use the internet every day to learn and to talk with friends.",
+        "Just like in class, we need good rules online.",
+        "Ask before you use a photo, and always say where it came from.",
+        "Keep your name, address, and phone number private.",
+        "Think twice before you post a comment.",
+        "Kind words make the online world a better place."
+      ]},
+      { title: "A Day with AI", lines: [
+        "In the morning, a smart speaker tells us the weather.",
+        "A map app finds the fastest way to school.",
+        "These helpers use artificial intelligence.",
+        "AI learns by finding patterns in lots of data.",
+        "But AI is not always right.",
+        "So we should think carefully about its answers."
+      ]}
+    ]
+  }
+};
+
+/* ===================== 2. 키보드 배열 ===================== */
+// [code, 영문 소문자, 영문 대문자/기호, 한글, 한글 Shift, 손가락, 크기]
+const ROWS = [
+  [["Backquote","`","~"],["Digit1","1","!"],["Digit2","2","@"],["Digit3","3","#"],["Digit4","4","$"],["Digit5","5","%"],["Digit6","6","^"],["Digit7","7","&"],["Digit8","8","*"],["Digit9","9","("],["Digit0","0",")"],["Minus","-","_"],["Equal","=","+"],["Backspace","←","←",null,null,"none","wide2"]],
+  [["Tab","Tab","Tab",null,null,"none","wide15"],["KeyQ","q","Q","ㅂ","ㅃ"],["KeyW","w","W","ㅈ","ㅉ"],["KeyE","e","E","ㄷ","ㄸ"],["KeyR","r","R","ㄱ","ㄲ"],["KeyT","t","T","ㅅ","ㅆ"],["KeyY","y","Y","ㅛ"],["KeyU","u","U","ㅕ"],["KeyI","i","I","ㅑ"],["KeyO","o","O","ㅐ","ㅒ"],["KeyP","p","P","ㅔ","ㅖ"],["BracketLeft","[","{"],["BracketRight","]","}"],["Backslash","\\","|",null,null,null,"wide15"]],
+  [["CapsLock","Caps","Caps",null,null,"none","wide175"],["KeyA","a","A","ㅁ"],["KeyS","s","S","ㄴ"],["KeyD","d","D","ㅇ"],["KeyF","f","F","ㄹ"],["KeyG","g","G","ㅎ"],["KeyH","h","H","ㅗ"],["KeyJ","j","J","ㅓ"],["KeyK","k","K","ㅏ"],["KeyL","l","L","ㅣ"],["Semicolon",";",":"],["Quote","'","\""],["Enter","Enter","Enter",null,null,null,"wide2"]],
+  [["ShiftLeft","Shift","Shift",null,null,null,"wide2"],["KeyZ","z","Z","ㅋ"],["KeyX","x","X","ㅌ"],["KeyC","c","C","ㅊ"],["KeyV","v","V","ㅍ"],["KeyB","b","B","ㅠ"],["KeyN","n","N","ㅜ"],["KeyM","m","M","ㅡ"],["Comma",",","<"],["Period",".",">"],["Slash","/","?"],["ShiftRight","Shift","Shift",null,null,null,"wide2"]],
+  [["Space","스페이스","Space",null,null,"thumb","space"]]
+];
+const FINGER = {
+  pinky:["Backquote","Digit1","KeyQ","KeyA","KeyZ","ShiftLeft","Digit0","Minus","Equal","KeyP","BracketLeft","BracketRight","Backslash","Semicolon","Quote","Slash","Enter","ShiftRight"],
+  ring:["Digit2","KeyW","KeyS","KeyX","Digit9","KeyO","KeyL","Period"],
+  middle:["Digit3","KeyE","KeyD","KeyC","Digit8","KeyI","KeyK","Comma"],
+  index:["Digit4","Digit5","KeyR","KeyT","KeyF","KeyG","KeyV","KeyB","Digit6","Digit7","KeyY","KeyU","KeyH","KeyJ","KeyN","KeyM"],
+  thumb:["Space"]
+};
+const LEFT = new Set(["Backquote","Digit1","Digit2","Digit3","Digit4","Digit5","Tab","KeyQ","KeyW","KeyE","KeyR","KeyT","CapsLock","KeyA","KeyS","KeyD","KeyF","KeyG","ShiftLeft","KeyZ","KeyX","KeyC","KeyV","KeyB"]);
+const FINGER_KO = {pinky:"새끼손가락",ring:"약손가락",middle:"가운뎃손가락",index:"집게손가락",thumb:"엄지손가락"};
+const HOME = new Set(["KeyF","KeyJ"]);
+
+const KEYINFO = {};      // code -> info
+const CHAR2KEY = {};     // 글자 -> {code, shift}
+ROWS.flat().forEach(([code,en,enS,ko,koS,finger,size]) => {
+  let f = finger;
+  if (!f) f = Object.keys(FINGER).find(k => FINGER[k].includes(code)) || "none";
+  KEYINFO[code] = {code,en,enS,ko,koS,finger:f,size};
+  if (!["Backspace","Tab","CapsLock","Enter","ShiftLeft","ShiftRight","Space"].includes(code)) {
+    if (!(en in CHAR2KEY)) CHAR2KEY[en] = {code,shift:false};
+    if (!(enS in CHAR2KEY)) CHAR2KEY[enS] = {code,shift:true};
+    if (ko) CHAR2KEY[ko] = {code,shift:false};
+    if (koS) CHAR2KEY[koS] = {code,shift:true};
+  }
+});
+CHAR2KEY[" "] = {code:"Space",shift:false};
+
+/* ===================== 3. 한글 분해 & 타수 계산 ===================== */
+const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ".split("");
+const JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ".split("");
+const JONG = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+const SPLIT = {"ㅘ":"ㅗㅏ","ㅙ":"ㅗㅐ","ㅚ":"ㅗㅣ","ㅝ":"ㅜㅓ","ㅞ":"ㅜㅔ","ㅟ":"ㅜㅣ","ㅢ":"ㅡㅣ","ㄳ":"ㄱㅅ","ㄵ":"ㄴㅈ","ㄶ":"ㄴㅎ","ㄺ":"ㄹㄱ","ㄻ":"ㄹㅁ","ㄼ":"ㄹㅂ","ㄽ":"ㄹㅅ","ㄾ":"ㄹㅌ","ㄿ":"ㄹㅍ","ㅀ":"ㄹㅎ","ㅄ":"ㅂㅅ"};
+const split = j => (SPLIT[j] || j).split("");
+// 한 글자를 누르는 키 순서(자모)로 나누기
+function keySeq(ch) {
+  if (!ch) return [];
+  const c = ch.charCodeAt(0);
+  if (c >= 0xAC00 && c <= 0xD7A3) {
+    const i = c - 0xAC00;
+    const cho = CHO[Math.floor(i / 588)], jung = JUNG[Math.floor((i % 588) / 28)], jong = JONG[i % 28];
+    return [cho, ...split(jung), ...(jong ? split(jong) : [])];
+  }
+  return split(ch);
+}
+const strokes = ch => keySeq(ch).length;
+
+/* ===================== 4. 상태 ===================== */
+const $ = id => document.getElementById(id);
+const S = {
+  lang: "ko", mode: "keys", stage: 0,
+  // 자리 연습
+  keyQueue: [], keyPos: 0, keyTotal: 60,
+  // 글 연습
+  lines: [], lineIdx: 0, lineStart: 0, composing: false,
+  // 공통 기록
+  started: false, sessionTime: 0, totalStrokes: 0, correctChars: 0, totalChars: 0, errors: 0,
+  missed: {}, timer: null, finished: false
+};
+const COUNT = { words: 20, short: 10 };
+
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmtTime = s => { s = Math.floor(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* 최고 기록 (브라우저에만 저장) */
+const BEST_KEY = "htht-typing-best-v1";
+function loadBest() { try { return JSON.parse(localStorage.getItem(BEST_KEY)) || {}; } catch (e) { return {}; } }
+function saveBest(b) { try { localStorage.setItem(BEST_KEY, JSON.stringify(b)); } catch (e) {} }
+const bestId = () => S.lang + "-" + S.mode;
+
+/* ===================== 5. 화면 그리기 ===================== */
+function buildKeyboard() {
+  const kb = $("kb"); kb.innerHTML = "";
+  ROWS.forEach(row => {
+    const r = document.createElement("div"); r.className = "kb-row";
+    row.forEach(([code]) => {
+      const k = KEYINFO[code];
+      const d = document.createElement("div");
+      d.className = "key f-" + k.finger + (k.size ? " " + k.size : "") + (HOME.has(code) ? " home" : "");
+      d.dataset.code = code;
+      if (S.lang === "ko" && k.ko) {
+        d.innerHTML = `<span class="ko">${esc(k.koS && k.koS !== k.ko ? k.ko : k.ko)}</span><span class="en">${esc(k.en.toUpperCase())}</span>`;
+      } else if (/^[a-z]$/.test(k.en)) {
+        d.innerHTML = `<span class="ko">${esc(k.en.toUpperCase())}</span>`;
+      } else if (k.en.length === 1) {
+        d.innerHTML = `<span class="en">${esc(k.enS)}</span><span class="ko">${esc(k.en)}</span>`;
+      } else {
+        d.innerHTML = `<span class="en">${esc(k.en)}</span>`;
+      }
+      r.appendChild(d);
+    });
+    kb.appendChild(r);
+  });
+}
+
+function highlightNext(ch) {
+  document.querySelectorAll(".key.next").forEach(k => k.classList.remove("next"));
+  const tag = document.getElementById("fingerTag");
+  if (!ch) { if (tag) tag.textContent = ""; return; }
+  const info = CHAR2KEY[ch];
+  if (!info) { if (tag) tag.textContent = ""; return; }
+  const el = document.querySelector(`.key[data-code="${info.code}"]`);
+  if (el) el.classList.add("next");
+  let txt = (info.code === "Space" ? "" : (LEFT.has(info.code) ? "왼손 " : "오른손 ")) + FINGER_KO[KEYINFO[info.code].finger];
+  if (info.shift) {
+    const sh = LEFT.has(info.code) ? "ShiftRight" : "ShiftLeft";
+    const se = document.querySelector(`.key[data-code="${sh}"]`);
+    if (se) se.classList.add("next");
+    txt += " + " + (sh === "ShiftRight" ? "오른손" : "왼손") + " Shift";
+  }
+  if (tag) tag.textContent = (ch === " " ? "띄어쓰기" : "다음 글쇠 " + ch) + " · " + txt;
+}
+
+function flashPress(code) {
+  const el = document.querySelector(`.key[data-code="${code}"]`);
+  if (!el) return;
+  el.classList.add("press"); setTimeout(() => el.classList.remove("press"), 130);
+}
+
+function renderStages() {
+  const box = $("stages"); box.innerHTML = "";
+  let list = [];
+  if (S.mode === "keys") list = DATA[S.lang].keyStages.map(s => s.name);
+  else if (S.mode === "long") list = DATA[S.lang].longTexts.map(t => t.title);
+  else { box.style.display = "none"; return; }
+  box.style.display = "";
+  list.forEach((n, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "stage" + (i === S.stage ? " on" : "");
+    b.textContent = (S.mode === "keys" ? (i + 1) + "단계 · " : "") + n;
+    b.onclick = () => { S.stage = i; reset(); };
+    box.appendChild(b);
+  });
+}
+
+function updateStats() {
+  const now = performance.now();
+  let t = S.sessionTime;
+  let liveStrokes = S.totalStrokes;
+  if (S.mode !== "keys" && S.lineStart) {
+    t += (now - S.lineStart) / 1000;
+    liveStrokes += currentLineStrokes();
+  } else if (S.mode === "keys" && S.lineStart) {
+    t = (now - S.lineStart) / 1000;
+  }
+  const speed = t > 1 ? Math.round(liveStrokes / t * 60) : 0;
+  $("sSpeed").textContent = speed;
+  const acc = S.totalChars ? Math.round(S.correctChars / S.totalChars * 100) : 100;
+  $("sAcc").textContent = acc;
+  let done, total;
+  if (S.mode === "keys") { done = S.keyPos; total = S.keyTotal; }
+  else { done = S.lineIdx; total = S.lines.length; }
+  $("sProg").textContent = done + "/" + total;
+  $("sBar").style.width = (total ? done / total * 100 : 0) + "%";
+  $("sTime").textContent = fmtTime(t);
+  const best = loadBest()[bestId()];
+  $("sBest").textContent = best ? best.speed : "-";
+  $("sBestUnit").textContent = best ? "타/분" : "";
+}
+
+/* ===================== 6. 자리 연습 ===================== */
+function startKeys() {
+  const pool = DATA[S.lang].keyStages[S.stage].keys.split("");
+  S.keyQueue = [];
+  while (S.keyQueue.length < S.keyTotal) S.keyQueue.push(...shuffle(pool));
+  S.keyQueue = S.keyQueue.slice(0, S.keyTotal);
+  S.keyPos = 0;
+  $("board").innerHTML = `
+    <p class="hint"><span>화면의 글쇠를 차례대로 눌러 보세요. ${S.lang === "ko" ? "<b>한/영 키가 한글이든 영어든 상관없어요.</b>" : ""}</span><span class="finger-tag" id="fingerTag"></span></p>
+    <div class="keys-row" id="keysRow"></div>
+    <p class="hint" style="justify-content:center;margin-top:14px">손가락은 <b>${S.lang === "ko" ? "ㄹ(F)과 ㅓ(J)" : "F와 J"}</b>의 돌기 위에 올려 두고 시작해요.</p>`;
+  drawKeysRow();
+}
+function drawKeysRow() {
+  const row = $("keysRow"); if (!row) return;
+  const start = Math.floor(S.keyPos / 10) * 10;
+  row.innerHTML = "";
+  for (let i = start; i < Math.min(start + 10, S.keyTotal); i++) {
+    const d = document.createElement("div");
+    d.className = "k" + (i < S.keyPos ? " done" : i === S.keyPos ? " cur" : "");
+    d.textContent = S.keyQueue[i];
+    if (i === S.keyPos) d.id = "curKey";
+    row.appendChild(d);
+  }
+  highlightNext(S.keyQueue[S.keyPos]);
+}
+function charFromEvent(e) {
+  const k = KEYINFO[e.code];
+  if (!k) return null;
+  if (e.code === "Space") return " ";
+  if (S.lang === "ko" && k.ko) return e.shiftKey && k.koS ? k.koS : k.ko;
+  if (k.en.length !== 1) return null;
+  return e.shiftKey ? k.enS : k.en;
+}
+function onKeysKeydown(e) {
+  if (S.finished || $("resultDlg").open) return;
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  const ch = charFromEvent(e);
+  if (ch === null) return;
+  e.preventDefault();
+  flashPress(e.code);
+  if (!S.lineStart) S.lineStart = performance.now();
+  const target = S.keyQueue[S.keyPos];
+  S.totalChars++;
+  if (ch === target) {
+    S.correctChars++; S.totalStrokes++; S.keyPos++;
+    if (S.keyPos >= S.keyTotal) {
+      S.sessionTime = (performance.now() - S.lineStart) / 1000;
+      drawKeysRow(); finish(); return;
+    }
+    drawKeysRow();
+  } else {
+    S.errors++; S.missed[target] = (S.missed[target] || 0) + 1;
+    const c = $("curKey");
+    if (c) { c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); setTimeout(() => c.classList.remove("shake"), 300); }
+  }
+  updateStats();
+}
+
+/* ===================== 7. 낱말 / 짧은 글 / 긴 글 연습 ===================== */
+function startLines() {
+  const d = DATA[S.lang];
+  if (S.mode === "words") S.lines = shuffle(d.words).slice(0, COUNT.words);
+  else if (S.mode === "short") S.lines = shuffle(d.sentences).slice(0, COUNT.short);
+  else S.lines = d.longTexts[S.stage].lines.slice();
+  S.lineIdx = 0;
+  const how = S.mode === "words" ? "낱말을 치고 <b>스페이스</b>나 <b>Enter</b>를 누르세요." : "문장을 끝까지 치고 <b>Enter</b>를 누르세요.";
+  $("board").innerHTML = `
+    <p class="hint"><span>${how} 틀린 글자는 <span style="color:var(--bad);font-weight:700">빨간색</span>으로 보여요.</span><span class="finger-tag" id="fingerTag"></span></p>
+    <div class="prev-line" id="prevLine"></div>
+    <div class="target" id="target"></div>
+    <input id="typeInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="여기에 입력하세요" placeholder="여기에 입력하세요">
+    <div class="next-lines" id="nextLines"></div>`;
+  const inp = $("typeInput");
+  inp.addEventListener("input", onInput);
+  inp.addEventListener("compositionstart", () => { S.composing = true; });
+  inp.addEventListener("compositionend", () => { S.composing = false; setTimeout(renderTarget, 0); });
+  inp.addEventListener("keydown", onLineKeydown);
+  inp.addEventListener("keyup", onLineKeyup);
+  inp.addEventListener("paste", e => e.preventDefault());
+  inp.addEventListener("drop", e => e.preventDefault());
+  drawLine();
+  setTimeout(() => inp.focus(), 50);
+}
+function drawLine() {
+  $("prevLine").textContent = S.lineIdx > 0 && S.mode !== "words" ? S.lines[S.lineIdx - 1] : "";
+  const rest = S.lines.slice(S.lineIdx + 1, S.lineIdx + (S.mode === "words" ? 6 : 3));
+  $("nextLines").innerHTML = S.mode === "words"
+    ? (rest.length ? `<div class="word-queue">다음 낱말: ${rest.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : "")
+    : rest.map(l => `<div>${esc(l)}</div>`).join("");
+  $("typeInput").value = "";
+  S.lineStart = 0;
+  renderTarget();
+}
+function renderTarget() {
+  const T = S.lines[S.lineIdx] || "";
+  const inp = $("typeInput"); if (!inp) return;
+  const V = inp.value;
+  const composingIdx = S.composing ? V.length - 1 : -1;
+  let html = "";
+  for (let i = 0; i < T.length; i++) {
+    let cls = "";
+    if (i < V.length) {
+      if (i === composingIdx) cls = "p";
+      else cls = V[i] === T[i] ? "c" : "w";
+    } else if (i === V.length) cls = "n";
+    if (T[i] === " ") cls += " sp";
+    html += `<span class="${cls}">${esc(T[i])}</span>`;
+  }
+  $("target").innerHTML = html;
+  highlightNext(nextNeededChar(T, V, composingIdx));
+}
+// 다음에 눌러야 할 자모(또는 글자) 찾기
+function nextNeededChar(T, V, composingIdx) {
+  if (composingIdx >= 0) {
+    const tSeq = keySeq(T[composingIdx]), vSeq = keySeq(V[composingIdx]);
+    if (vSeq.length < tSeq.length) return tSeq[vSeq.length];
+    if (vSeq.length > tSeq.length && composingIdx + 1 < T.length) {
+      const nSeq = keySeq(T[composingIdx + 1]);       // 받침이 다음 글자 첫소리로 넘어가는 경우
+      return nSeq[vSeq.length - tSeq.length] || null;
+    }
+    return composingIdx + 1 < T.length ? keySeq(T[composingIdx + 1])[0] : null;
+  }
+  if (V.length < T.length) return keySeq(T[V.length])[0];
+  return null;
+}
+function currentLineStrokes() {
+  const inp = $("typeInput"); if (!inp) return 0;
+  const T = S.lines[S.lineIdx] || "", V = inp.value;
+  let n = 0;
+  for (let i = 0; i < Math.min(T.length, V.length); i++) if (V[i] === T[i]) n += strokes(T[i]);
+  return n;
+}
+function onInput() {
+  if (!S.lineStart && $("typeInput").value.length) S.lineStart = performance.now();
+  renderTarget(); updateStats();
+}
+function onLineKeydown(e) {
+  if (KEYINFO[e.code]) flashPress(e.code);
+  if (e.key === "Enter") e.preventDefault();
+  if (S.mode === "words" && e.code === "Space" && !e.isComposing) e.preventDefault();
+}
+function onLineKeyup(e) {
+  if (e.key === "Enter" || (S.mode === "words" && e.code === "Space")) submitLine();
+}
+function submitLine() {
+  const inp = $("typeInput");
+  const T = S.lines[S.lineIdx];
+  const V = inp.value.replace(/\s+$/, "");
+  if (!V.length || T === undefined) return;
+  const elapsed = S.lineStart ? (performance.now() - S.lineStart) / 1000 : 0;
+  let correct = 0, st = 0;
+  for (let i = 0; i < T.length; i++) {
+    if (V[i] === T[i]) { correct++; st += strokes(T[i]); }
+    else if (T[i] !== " ") S.missed[T[i]] = (S.missed[T[i]] || 0) + 1;
+  }
+  const extra = Math.max(0, V.length - T.length);
+  S.correctChars += correct;
+  S.totalChars += T.length + extra;
+  S.errors += (T.length - correct) + extra;
+  S.totalStrokes += st;
+  S.sessionTime += elapsed;
+  S.lineIdx++;
+  S.lineStart = 0;
+  if (S.lineIdx >= S.lines.length) { inp.value = ""; finish(); return; }
+  drawLine(); updateStats();
+}
+
+/* ===================== 8. 결과 ===================== */
+function finish() {
+  S.finished = true; S.lineStart = 0;
+  const t = Math.max(S.sessionTime, 0.001);
+  const speed = Math.round(S.totalStrokes / t * 60);
+  const acc = S.totalChars ? Math.round(S.correctChars / S.totalChars * 100) : 100;
+  $("rSpeed").textContent = speed; $("rAcc").textContent = acc;
+  $("rTime").textContent = fmtTime(t); $("rErr").textContent = S.errors;
+  const modeName = {keys:"자리 연습",words:"낱말 연습",short:"짧은 글 연습",long:"긴 글 연습"}[S.mode];
+  const stageName = S.mode === "keys" ? " · " + DATA[S.lang].keyStages[S.stage].name : S.mode === "long" ? " · " + DATA[S.lang].longTexts[S.stage].title : "";
+  $("rSub").textContent = (S.lang === "ko" ? "한글 " : "영어 ") + modeName + stageName;
+  let msg = acc >= 95 ? "🌟 아주 정확해요! 이제 조금씩 속도를 올려 봐요." : acc >= 85 ? "👍 잘했어요! 틀린 글자만 다시 살펴보면 완벽해요." : "🐢 속도보다 정확도가 먼저예요. 천천히 다시 해 봐요.";
+  const best = loadBest(); const prev = best[bestId()];
+  if (acc >= 80 && (!prev || speed > prev.speed)) {
+    best[bestId()] = { speed, acc }; saveBest(best);
+    if (prev) msg = "🏆 최고 기록 경신! (" + prev.speed + " → " + speed + "타) " + msg;
+  }
+  $("rMedal").textContent = msg;
+  const miss = Object.entries(S.missed).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  $("rMiss").innerHTML = miss.length ? "자주 틀린 글자: " + miss.map(([c, n]) => `<b>${esc(c)}</b>${n}번`).join(" ") : "틀린 글자가 하나도 없어요! 🎉";
+  const hasNext = (S.mode === "keys" && S.stage < DATA[S.lang].keyStages.length - 1) || (S.mode === "long" && S.stage < DATA[S.lang].longTexts.length - 1) || S.mode === "words" || S.mode === "short";
+  $("rNext").style.display = hasNext ? "" : "none";
+  $("rNext").textContent = S.mode === "words" ? "짧은 글 연습으로" : S.mode === "short" ? "긴 글 연습으로" : "다음 단계";
+  updateStats();
+  highlightNext(null);
+  $("resultDlg").showModal();
+}
+
+/* ===================== 9. 시작 / 전환 ===================== */
+function reset() {
+  Object.assign(S, { started:false, sessionTime:0, totalStrokes:0, correctChars:0, totalChars:0, errors:0, missed:{}, finished:false, lineStart:0, composing:false });
+  renderStages();
+  if (S.mode === "keys") startKeys(); else startLines();
+  updateStats();
+}
+function setMode(m) {
+  S.mode = m; S.stage = 0;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.mode === m));
+  reset();
+}
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => setMode(t.dataset.mode)));
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+  S.lang = b.dataset.lang; S.stage = 0;
+  document.querySelectorAll(".lang button").forEach(x => x.classList.toggle("on", x === b));
+  buildKeyboard(); reset();
+}));
+$("btnRestart").addEventListener("click", reset);
+$("rAgain").addEventListener("click", () => { $("resultDlg").close(); reset(); });
+$("rNext").addEventListener("click", () => {
+  $("resultDlg").close();
+  if (S.mode === "words") setMode("short");
+  else if (S.mode === "short") setMode("long");
+  else { S.stage++; reset(); }
+});
+$("resultDlg").addEventListener("close", () => { const i = $("typeInput"); if (i) i.focus(); });
+document.addEventListener("keydown", e => { if (S.mode === "keys") onKeysKeydown(e); });
+// 글 연습에서 입력창 밖을 눌러도 바로 다시 입력할 수 있게
+$("board").addEventListener("click", () => { const i = $("typeInput"); if (i) i.focus(); });
+S.timer = setInterval(() => { if (S.lineStart && !S.finished) updateStats(); }, 500);
+
+buildKeyboard();
+reset();
+})();
+</script>
+</body>
+</html>
